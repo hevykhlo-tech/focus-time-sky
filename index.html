@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FocusTown Sky — Cartoon 3D</title>
+<style>
+:root{--blue:#1688c7;--sky:#dff4ff;--mint:#72d6b0;--gold:#ffc65c;--ink:#203348;--card:#ffffffed}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Arial,sans-serif;color:var(--ink);background:linear-gradient(#8bd6f4,#e8f7ff 58%,#b8e7c7);min-height:100vh}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:13px;padding:10px 14px;font-weight:800}
+.primary{background:var(--blue);color:white}
+.soft{background:#edf6fb;color:var(--ink)}
+.gold{background:var(--gold);color:#543800}
+header{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 4%;background:#ffffffed;border-bottom:2px solid #bce8fb}
+.logo{font-size:21px;font-weight:950;color:#087bb9}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:white;border:2px solid #e4edf3;border-radius:30px;padding:6px 12px;font-weight:850}
+nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:14px}
+.tab{background:white;color:#587083;border:2px solid #e2edf3}
+.tab.active{background:var(--blue);color:white}
+main{max-width:1100px;margin:auto;padding:0 14px 70px}
+.page{display:none}
+.page.active{display:block;animation:appear .25s}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--card);border:2px solid white;border-radius:23px;padding:18px;box-shadow:0 10px 24px #26789c18;margin-bottom:14px}
+.stage{background:linear-gradient(#e0f5ff,#fff3d8);border:2px dashed #83cce9;border-radius:18px;text-align:center;padding:15px}
+.avatar{font-size:0;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-9px)}}
+.timer{font-size:48px;font-weight:950;text-align:center;color:var(--blue);margin:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+input,textarea,select{width:100%;padding:11px;border:2px solid #dfebf2;border-radius:12px;background:#fbfdff;color:var(--ink);margin:5px 0}
+textarea{min-height:180px;resize:vertical}
+.small{color:#60788a;font-size:13px}
+.tools{position:fixed;left:14px;top:45%;z-index:4;display:grid;gap:8px}
+.toolbtn{background:white;border:2px solid #d5eaf4;box-shadow:0 5px 15px #1e688522;font-size:20px;width:52px;height:52px;padding:0}
+.drawer{position:fixed;left:76px;top:22%;width:min(340px,calc(100vw - 95px));z-index:10;background:white;border:2px solid #b9e5f6;border-radius:20px;padding:15px;box-shadow:0 15px 40px #1234;display:none}
+.drawer.open{display:block}
+.drawer h3{margin:0 0 8px}
+.task{display:flex;gap:8px;align-items:center;padding:8px;border-bottom:1px solid #edf2f5}
+.task.done span{text-decoration:line-through;opacity:.55}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.tile{background:#f7fbfd;border:2px solid #e2edf3;border-radius:17px;padding:15px;text-align:center}
+.planet{font-size:43px}
+.locked{opacity:.65}
+.ticket{max-width:620px;margin:18px auto;background:#fff;border:2px dashed #2794c7;border-radius:20px;overflow:hidden;display:grid;grid-template-columns:1fr 120px}
+.ticket-main{padding:18px}
+.ticket-stub{background:#e2f5ff;padding:18px;display:grid;place-content:center;text-align:center;border-right:2px dashed #2794c7}
+.ticket h2{margin:0;color:#087bb9}
+.admin{position:fixed;bottom:12px;right:12px;z-index:8;background:#fff5dc;border:2px solid #f3c66d}
+.overlay{position:fixed;inset:0;background:#10253699;display:none;place-items:center;z-index:30;padding:15px}
+.overlay.show{display:grid}
+.modal{background:white;border-radius:22px;padding:22px;width:min(420px,100%);box-shadow:0 20px 60px #0004}
+.hidden{display:none!important}
+.notice{background:#fff8e8;border:1px solid #f0d18b;border-radius:14px;padding:12px;margin:10px 0}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.tools{left:8px}.toolbtn{width:45px;height:45px}.drawer{left:60px;top:25%}.ticket{grid-template-columns:1fr 85px}}
+
+/* شخصية كرتونية ثلاثية الأبعاد */
+.character3d{position:relative;width:92px;height:132px;margin:10px auto 4px;filter:drop-shadow(9px 12px 7px #26335b55);animation:bob 2.6s ease-in-out infinite}
+.character3d .head{position:absolute;left:23px;top:7px;width:48px;height:48px;border-radius:42% 42% 46% 46%;background:linear-gradient(115deg,#ffdfbd,#eaa77e);border:3px solid #a96e62;box-shadow:inset -6px -3px 0 #d78d72}
+.character3d .helmet{position:absolute;left:14px;top:0;width:66px;height:61px;border:7px solid #f4f7ff;border-radius:48% 48% 42% 42%;background:linear-gradient(135deg,#a9e9f4aa,#6bb7d899);box-shadow:inset -5px -4px 0 #fff8,0 3px 0 #879ac6}
+.character3d .visor{position:absolute;left:26px;top:19px;width:42px;height:25px;border-radius:50%;background:linear-gradient(145deg,#6b9fd0,#b7efff 60%,#5e83bd);border:3px solid #fff}
+.character3d .body{position:absolute;left:18px;top:60px;width:58px;height:58px;border-radius:22px 22px 16px 16px;background:linear-gradient(100deg,#7a83d7,#c5caff 55%,#6874bf);border:3px solid #5965a7;box-shadow:inset -7px -5px 0 #4d5a9a55}
+.character3d .badge3d{position:absolute;left:39px;top:77px;width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#fff5b0,#ffb64e);border:2px solid #fff}
+.character3d .arm{position:absolute;top:67px;width:20px;height:42px;border-radius:14px;background:linear-gradient(90deg,#d7e3ff,#8293d1);border:2px solid #6877b6}
+.character3d .arm.left{left:5px;transform:rotate(18deg)}
+.character3d .arm.right{right:5px;transform:rotate(-18deg)}
+.character3d.look-pink .body{background:linear-gradient(100deg,#f58eb5,#ffd1df 55%,#c95f9b)}
+.character3d.look-shadow .body{background:linear-gradient(100deg,#303b60,#7c83a9 55%,#202b4d)}
+.character3d.look-wizard .helmet{border-color:#a78ae7;background:linear-gradient(135deg,#d7c5ff,#8b75d4)}
+
+/* العالم الكرتوني */
+:root{--deep:#152b55;--violet:#7864d8;--coral:#ff947e;--aqua:#70d9df}
+body{background:radial-gradient(ellipse at 15% 12%,#fff8d9 0 5%,transparent 25%),radial-gradient(ellipse at 88% 18%,#b8c7ff 0 2%,transparent 30%),linear-gradient(155deg,#172b62 0%,#465f9b 35%,#a9c7e8 72%,#f3d9c5 100%);background-attachment:fixed}
+header{background:#f9fbfff2;border-bottom:2px solid #d6e3ff}
+.logo{color:#5549a7}
+.card{background:#f9fbfff0;border-color:#fff;box-shadow:0 18px 38px #0a174833,0 5px 0 #d5e3fa}
+.stage{background:linear-gradient(145deg,#b6e7ff,#e5ddff 58%,#ffe2cb);border:1px solid #fff;box-shadow:inset 0 2px 10px #fff9,0 8px 0 #9cb7dc}
+.tab.active,.primary{background:linear-gradient(145deg,#6c7ce5,#5547b4);box-shadow:0 4px 0 #3f398c;color:white}
+.gold{background:linear-gradient(145deg,#ffe28b,#ffb84e);box-shadow:0 4px 0 #d58a36}
+.pill{box-shadow:0 3px 0 #dce5f2}
+.tile{background:linear-gradient(145deg,#fff,#edf3ff);box-shadow:0 7px 0 #d7e2f4}
+.model-stage{position:relative;min-height:245px;overflow:hidden;border-radius:22px;background:radial-gradient(ellipse at 50% 78%,#ffffff8c,transparent 45%),linear-gradient(155deg,#8bc9f3,#b5a8ec 62%,#f4c6c0);display:grid;place-items:center;perspective:900px;margin:14px 0;padding:18px}
+.model-stage:before,.model-stage:after{content:"";position:absolute;border-radius:50%;background:#ffffff38;filter:blur(1px)}
+.model-stage:before{width:90px;height:90px;top:18px;left:12%}
+.model-stage:after{width:42px;height:42px;right:15%;top:45px}
+.model-caption{position:absolute;bottom:12px;left:14px;right:14px;color:#273a68;font-weight:850;text-align:center}
+.rocket3d{position:relative;width:100px;height:170px;transform:rotate(-10deg);filter:drop-shadow(18px 20px 10px #26335b55);animation:rocketFloat 3s ease-in-out infinite}
+.rocket-body{position:absolute;left:22px;top:4px;width:58px;height:130px;border-radius:50% 50% 22% 22%;background:linear-gradient(90deg,#b8c6e8,#fff 30%,#e4edff 66%,#899acb);border:3px solid #7185bd;box-shadow:inset -8px 0 10px #586a9b55}
+.rocket-nose{position:absolute;left:22px;top:-16px;width:58px;height:48px;border-radius:90% 90% 12% 12%;background:linear-gradient(100deg,#d85c74,#ffb0a4 55%,#b84b75);border:3px solid #a84b70}
+.rocket-window{position:absolute;left:36px;top:49px;width:30px;height:30px;border:5px solid #7185bd;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#72d5ef 42%,#5270b4)}
+.rocket-fin{position:absolute;top:100px;width:34px;height:54px;background:linear-gradient(90deg,#e06b7e,#ffb0a4);border:3px solid #a84b70;z-index:-1}
+.rocket-fin.left{left:0;clip-path:polygon(100% 0,100% 100%,0 100%,28% 30%)}
+.rocket-fin.right{right:0;clip-path:polygon(0 0,72% 30%,100% 100%,0 100%)}
+.rocket-flame{position:absolute;left:37px;top:126px;width:28px;height:53px;border-radius:30% 30% 60% 60%;background:linear-gradient(#fff7a4,#ffad4d 45%,#f36b6b);filter:blur(.4px);animation:flame .35s alternate infinite}
+@keyframes rocketFloat{50%{transform:translateY(-9px) rotate(-7deg)}}
+@keyframes flame{to{transform:scaleY(.78);opacity:.8}}
+.plane3d{position:relative;width:260px;height:145px;transform:rotate(-8deg);filter:drop-shadow(10px 16px 8px #29375a66);animation:planeFloat 4s ease-in-out infinite}
+.plane-fuselage{position:absolute;left:20px;top:55px;width:225px;height:42px;border-radius:70% 45% 45% 70%;background:linear-gradient(#fff,#dce8ff 55%,#91a9d8);border:2px solid #7185bd}
+.plane-nose{position:absolute;right:0;top:55px;width:52px;height:42px;border-radius:0 90% 90% 0;background:linear-gradient(130deg,#fff,#b8c8ec);border-right:2px solid #7185bd}
+.plane-wing{position:absolute;left:95px;top:24px;width:90px;height:105px;clip-path:polygon(0 0,100% 50%,0 100%,24% 50%);background:linear-gradient(90deg,#8499ce,#eaf1ff,#8499ce)}
+.plane-tail{position:absolute;left:30px;top:25px;width:52px;height:75px;clip-path:polygon(0 0,100% 50%,0 100%,20% 50%);background:linear-gradient(90deg,#df7890,#ffc2bd)}
+.plane-window{position:absolute;left:92px;top:66px;display:flex;gap:9px}
+.plane-window i{width:9px;height:9px;border-radius:50%;background:#6b9ed0;border:1px solid white}
+@keyframes planeFloat{50%{transform:translateY(-7px) rotate(-5deg)}}
+.seat-map{display:grid;grid-template-columns:repeat(4,minmax(45px,1fr));gap:10px;max-width:390px;margin:14px auto;padding:14px;background:#eaf2ff;border-radius:20px}
+.seat{background:#62c9a8;color:#174b43;border:2px solid #fff;border-radius:12px;min-height:48px}
+.seat.reserved{background:#9aa5bc;color:#fff;cursor:not-allowed;opacity:.8}
+.seat.selected{background:#f6c35e;color:#533700;outline:3px solid #e5a72d}
+.seat-legend{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:13px}
+.legend-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:5px}
+.travel-choice{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ticket-seat{font-size:30px;font-weight:950}
+.cabin{background:#f6f9ff;border:1px solid #dce5f7;border-radius:17px;padding:12px}
+.planet-model{height:65px;display:grid;place-items:center}
+.planet-model span{display:block;width:48px;height:48px;border-radius:50%;box-shadow:inset -9px -5px 10px #0003,0 7px 10px #172b5544;background:linear-gradient(135deg,#d7d9df,#7e8799)}
+.planet-model.mars span{background:linear-gradient(135deg,#ffb17e,#a74332)}
+.planet-model.saturn span{background:linear-gradient(135deg,#f4d89c,#aa8759);box-shadow:inset -9px -5px 10px #0003,0 7px 10px #172b5544,0 0 0 7px #d7bd8b}
+.planet-model.neptune span{background:linear-gradient(135deg,#9ce6ff,#2454a9)}
+.planet-model.jupiter span{background:linear-gradient(135deg,#f5d3a3,#a96c4c)}
+.planet-model.earth span{background:linear-gradient(135deg,#83d7f4,#2873a9)}
+@media(max-width:760px){.seat-map{max-width:100%}}
+</style>
+  </head><body>
+<div id="authScreen" class="overlay show">
+  <div class="modal">
+    <h1 style="color:#087bb9;margin-top:0">FocusTown Sky</h1>
+    <p class="small">ادخل باسم مستعار أو أنشئ حساباً تجريبياً.</p>
+
+    <div id="loginForm">
+      <input id="loginName" placeholder="اسم مستعار">
+      <input id="loginPass" type="password" placeholder="كلمة المرور">
+      <button class="primary" style="width:100%" onclick="login()">تسجيل الدخول</button>
+      <p class="small">أول مرة هنا؟ أنشئ حساباً جديداً.</p>
+      <button class="soft" style="width:100%" onclick="showRegister()">إنشاء حساب</button>
+    </div>
+
+    <div id="registerForm" class="hidden">
+      <input id="regName" placeholder="اسم مستعار">
+      <input id="regPass" type="password" placeholder="كلمة مرور (6 أحرف على الأقل)">
+      <label>الصف الدراسي</label>
+      <select id="regGrade">
+        <option value="4">الرابع</option>
+        <option value="5">الخامس</option>
+        <option value="6">السادس</option>
+        <option value="7">السابع</option>
+        <option value="8" selected>الثامن</option>
+        <option value="9">التاسع</option>
+      </select>
+      <button class="primary" style="width:100%" onclick="register()">إنشاء الحساب</button>
+      <button class="soft" style="width:100%;margin-top:8px" onclick="showLogin()">رجوع</button>
+    </div>
+    <p id="authMsg" class="small"></p>
+  </div>
+</div>
+
+<header>
+  <div class="logo">FocusTown Sky</div>
+  <div class="stats">
+    <span class="pill"><b id="coins">0</b> عملة</span>
+    <span class="pill"><b id="fuel">0</b> وقود</span>
+    <span class="pill"><b id="userLabel">زائر</b></span>
+  </div>
+  <button class="soft" onclick="logout()">خروج</button>
+</header>
+
+<nav>
+  <button class="tab active" data-page="focus" onclick="go('focus')">محطة التركيز</button>
+  <button class="tab" data-page="style" onclick="go('style')">شخصيتي</button>
+  <button class="tab" data-page="world" onclick="go('world')">العوالم</button>
+  <button class="tab" data-page="earth" onclick="go('earth')">الأرض والطيران</button>
+  <button class="tab" data-page="library" onclick="go('library')">المكتبة والمعلم الذكي</button>
+</nav>
+
+<main>
+<section id="focus" class="page active">
+  <div class="grid">
+    <div class="card">
+      <h3>أهلاً بك في محطة التركيز!</h3>
+      <div class="stage">
+        <div class="character3d avatar" id="avatar">
+          <div class="arm left"></div>
+          <div class="arm right"></div>
+          <div class="body"></div>
+          <div class="badge3d"></div>
+          <div class="head"></div>
+          <div class="helmet"></div>
+          <div class="visor"></div>
+        </div>
+        <b id="avatarName">مستكشف فضائي</b>
+        <p class="small">خصص شخصيتك واجمع العملات بجلسات الدراسة.</p>
+        <button class="gold" onclick="go('style')">تخصيص الشخصية</button>
+      </div>
+
+      <div class="card" style="margin:12px 0 0;background:#f2faff">
+        <b>الملاح الذكي</b>
+        <p class="small">اكتب مهمتك لتحصل على اقتراح مدة.</p>
+        <input id="studyTask" placeholder="مثلاً: مراجعة درس العلوم">
+        <button class="primary" onclick="suggestTime()">اقترح مدة</button>
+        <p id="suggestion" class="small"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>جلسة التركيز</h3>
+      <label>مدة الجلسة بالدقائق</label>
+      <input type="number" id="duration" min="1" max="600" value="25">
+      <div class="model-stage">
+        <div class="rocket3d" id="rocket">
+          <div class="rocket-nose"></div>
+          <div class="rocket-body"></div>
+          <div class="rocket-window"></div>
+          <div class="rocket-fin left"></div>
+          <div class="rocket-fin right"></div>
+          <div class="rocket-flame"></div>
+        </div>
+        <div class="model-caption">مركبة التركيز جاهزة للإقلاع</div>
+      </div>
+      <div class="timer" id="timer">25:00</div>
+      <div class="row">
+        <button class="primary" onclick="startTimer()">ابدأ</button>
+        <button class="soft" onclick="pauseTimer()">إيقاف مؤقت</button>
+        <button class="soft" onclick="resetTimer()">إعادة</button>
+      </div>
+      <p id="timerMsg" class="small" style="text-align:center">
+        اختر المدة التي تناسبك. تكسب عملات عند إكمال الجلسة.
+      </p>
+      <div class="notice small">
+        تحصل على 100 وقود عند كل تسجيل دخول ناجح، حتى حد أقصى 500 وقود.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="style" class="page">
+  <div class="card">
+    <h2>تخصيص الشخصية</h2>
+    <div class="stage">
+      <div class="character3d avatar" id="styleAvatar">
+        <div class="arm left"></div>
+        <div class="arm right"></div>
+        <div class="body"></div>
+        <div class="badge3d"></div>
+        <div class="head"></div>
+        <div class="helmet"></div>
+        <div class="visor"></div>
+      </div>
+    </div>
+    <p>اختر مظهراً تجريبياً:</p>
+    <div class="tiles">
+      <button class="tile" onclick="buyLook('base',0)">بدلة المستكشف الأساسية<br>مجاني</button>
+      <button class="tile" onclick="buyLook('pink',20)">بدلة وردية<br>20 عملة</button>
+      <button class="tile" onclick="buyLook('shadow',35)">بدلة الظلال<br>35 عملة</button>
+      <button class="tile" onclick="buyLook('wizard',50)">خوذة الساحر<br>50 عملة</button>
+    </div>
+    <p id="styleMsg" class="small"></p>
+  </div>
+</section>
+
+<section id="world" class="page">
+  <div class="card">
+    <h2>خريطة العوالم</h2>
+    <p class="small">الوقود يفتح العوالم. العملات مخصصة لمتجر الشخصية فقط.</p>
+    <div class="tiles" id="planetTiles"></div>
+    <p id="worldMsg" class="small"></p>
+  </div>
+</section>
+
+<section id="earth" class="page">
+  <div class="card">
+    <h2>بوابة السفر والمركبات</h2>
+    <p class="small">
+      اختر وسيلة السفر، ثم اختر مقعدك. بعض المقاعد محجوزة مسبقاً لركاب آخرين.
+    </p>
+
+    <div class="travel-choice">
+      <button class="primary" id="rocketChoice" onclick="chooseVehicle('rocket')">رحلة بالصاروخ</button>
+      <button class="soft" id="planeChoice" onclick="chooseVehicle('plane')">رحلة بالطائرة</button>
+    </div>
+
+    <div class="model-stage" id="vehicleStage">
+      <div class="rocket3d" id="rocketModel">
+        <div class="rocket-nose"></div>
+        <div class="rocket-body"></div>
+        <div class="rocket-window"></div>
+        <div class="rocket-fin left"></div>
+        <div class="rocket-fin right"></div>
+        <div class="rocket-flame"></div>
+      </div>
+      <div class="model-caption" id="vehicleCaption">صاروخ الركاب — اختر مقعدك قبل الإقلاع</div>
+    </div>
+
+    <div class="grid">
+      <div class="cabin">
+        <h3>تفاصيل الرحلة</h3>
+        <div id="destinationFields">
+          <label>الكوكب أو الوجهة</label>
+          <select id="destination">
+            <option value="القمر">القمر</option>
+            <option value="المريخ">المريخ</option>
+            <option value="زحل">زحل</option>
+            <option value="نبتون">نبتون</option>
+            <option value="المشتري">المشتري</option>
+          </select>
+        </div>
+
+        <div id="earthDestination" class="hidden">
+          <label>الدولة</label>
+          <select id="country">
+            <option>سوريا</option>
+            <option>السعودية</option>
+            <option>اليابان</option>
+            <option>فرنسا</option>
+            <option>إيطاليا</option>
+            <option>تركيا</option>
+            <option>المملكة المتحدة</option>
+            <option>كندا</option>
+            <option>البرازيل</option>
+          </select>
+          <label>المدينة</label>
+          <input id="city" placeholder="اكتب اسم المدينة">
+        </div>
+        <p class="small" id="vehicleInfo">12 مقعداً في الصاروخ. المقاعد الرمادية محجوزة مسبقاً.</p>
+      </div>
+
+      <div class="cabin">
+        <h3>ركاب الرحلة</h3>
+        <div id="passengerList" class="small">ركاب آخرون حجزوا مقاعدهم لهذه الرحلة.</div>
+        <p class="small">كل مقعد يمكن حجزه مرة واحدة فقط في حسابك لهذه الرحلة.</p>
+      </div>
+    </div>
+
+    <h3 style="text-align:center">اختر مقعدك</h3>
+    <div class="seat-legend">
+      <span><i class="legend-dot" style="background:#55c4a2"></i>متاح</span>
+      <span><i class="legend-dot" style="background:#f6c35e"></i>اختيارك</span>
+      <span><i class="legend-dot" style="background:#9aa5bc"></i>محجوز</span>
+    </div>
+    <div class="seat-map" id="seatMap"></div>
+    <p id="seatMessage" class="small" style="text-align:center">اختر مقعداً متاحاً لإكمال الحجز.</p>
+    <button class="primary" style="display:block;margin:12px auto" onclick="bookSeat()">تأكيد حجز المقعد</button>
+    <div id="ticketArea"></div>
+  </div>
+</section>
+
+<section id="library" class="page">
+  <div class="card">
+    <h2>المكتبة الشخصية</h2>
+    <p class="small">
+      أضف كتبك بصيغة PDF وحدد الصف والمادة. تظهر بيانات الكتب في حسابك الحالي على هذا المتصفح.
+    </p>
+
+    <div class="grid">
+      <div>
+        <label>اسم الكتاب</label>
+        <input id="bookName" placeholder="مثلاً: كتاب العلوم">
+        <label>الصف</label>
+        <select id="bookGrade">
+          <option value="4">الرابع</option>
+          <option value="5">الخامس</option>
+          <option value="6">السادس</option>
+          <option value="7">السابع</option>
+          <option value="8">الثامن</option>
+          <option value="9">التاسع</option>
+        </select>
+        <label>المادة</label>
+        <input id="bookSubject" placeholder="العلوم، الرياضيات...">
+        <label>ملف PDF</label>
+        <input id="bookFile" type="file" accept="application/pdf">
+        <button class="primary" onclick="addBook()">إضافة إلى مكتبتي</button>
+        <p id="bookMsg" class="small"></p>
+      </div>
+      <div>
+        <h3>كتبي</h3>
+        <div id="bookList" class="tiles"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>المعلم الذكي — المنهاج السوري</h2>
+    <p class="small">
+      اختر كتاباً من مكتبتك واكتب سؤالك. ربط الذكاء الاصطناعي وقراءة محتوى PDF فعلياً يحتاج إلى خادم وخدمة AI آمنة.
+    </p>
+    <label>الكتاب</label>
+    <select id="tutorBook"><option value="">اختر كتاباً</option></select>
+    <label>سؤالك</label>
+    <textarea id="tutorQuestion" placeholder="اكتب سؤالك عن الدرس..."></textarea>
+    <button class="primary" onclick="askTutor()">إرسال السؤال</button>
+    <div id="tutorAnswer" class="notice small">
+      سيظهر هنا رد المعلم بعد ربط خدمة الذكاء الاصطناعي الآمنة.
+    </div>
+    <p class="small">
+      الصف الحالي: <b id="currentGrade">الثامن</b>.
+      المعلم مصمم للصفوف من الرابع إلى التاسع، ويجب أن يعتمد في نسخته المتصلة على الكتاب الذي تختاره فقط.
+    </p>
+  </div>
+</section>
+</main>
+
+<div class="tools">
+  <button class="toolbtn" title="دفتر الملاحظات" onclick="toggleDrawer('notesDrawer')">N</button>
+  <button class="toolbtn" title="قائمة المهام" onclick="toggleDrawer('tasksDrawer')">T</button>
+</div>
+
+<div class="drawer" id="notesDrawer">
+  <div class="row">
+    <h3>دفتر الملاحظات</h3>
+    <button class="soft" style="flex:0" onclick="toggleDrawer('notesDrawer')">إغلاق</button>
+  </div>
+  <textarea id="notes" placeholder="اكتب ملاحظاتك هنا..."></textarea>
+  <button class="primary" onclick="saveNotes()">حفظ الملاحظات</button>
+  <p id="notesMsg" class="small"></p>
+</div>
+
+<div class="drawer" id="tasksDrawer">
+  <div class="row">
+    <h3>قائمة المهام</h3>
+    <button class="soft" style="flex:0" onclick="toggleDrawer('tasksDrawer')">إغلاق</button>
+  </div>
+  <div class="row">
+    <input id="taskInput" placeholder="مهمة جديدة">
+    <button class="primary" style="flex:0" onclick="addTask()">إضافة</button>
+  </div>
+  <div id="taskList"></div>
+</div>
+
+<button class="admin" onclick="openAdmin()">لوحة الأدمن</button>
+
+<div class="overlay" id="adminOverlay">
+  <div class="modal">
+    <h2>دخول الأدمن</h2>
+    <p class="small">هذه لوحة تجريبية محلية وليست صلاحيات أدمن آمنة لخدمة منشورة.</p>
+    <input id="adminPass" type="password" placeholder="كلمة مرور الأدمن">
+    <button class="primary" onclick="adminLogin()">دخول</button>
+    <button class="soft" onclick="closeAdmin()">إغلاق</button>
+    <div id="adminPanel" class="hidden">
+      <hr>
+      <h3>إدارة الموارد التجريبية</h3>
+      <label>إضافة عملات للحساب الحالي</label>
+      <input id="adminCoins" type="number" value="0">
+      <label>تعديل الوقود</label>
+      <input id="adminFuel" type="number" value="0">
+      <button class="primary" onclick="adminSave()">حفظ الموارد</button>
+      <p class="small">توسيع صلاحيات الأدمن لإدارة الكواكب والأسعار والمحتوى يحتاج إلى صلاحيات محفوظة على الخادم.</p>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="leaveOverlay">
+  <div class="modal">
+    <h2>هل تريد مغادرة الرحلة؟</h2>
+    <p>إذا غادرت الآن قد يتوقف الصاروخ وتفقد تقدّم جلسة التركيز الحالية.</p>
+    <label style="display:flex;gap:8px;align-items:center;margin:12px 0">
+      <input style="width:auto" type="checkbox" id="studyContent">
+      المحتوى الذي أشاهده يتعلق بالدراسة
+    </label>
+    <div class="row">
+      <button class="primary" onclick="closeLeave()">العودة للتركيز</button>
+      <button class="soft" onclick="confirmLeave()">مغادرة</button>
+    </div>
+  </div>
+        </div><script>
+const $ = id => document.getElementById(id);
+
+let current = null;
+let timerId = null;
+let left = 1500;
+let sessionStart = 0;
+let adminAuthed = false;
+
+const defaultPlanets = [
+  {id:'moon',name:'القمر',cost:30,open:false},
+  {id:'mars',name:'المريخ',cost:55,open:false},
+  {id:'saturn',name:'زحل',cost:85,open:false},
+  {id:'neptune',name:'نبتون',cost:120,open:false},
+  {id:'jupiter',name:'المشتري',cost:150,open:false},
+  {id:'earth',name:'الأرض',cost:250,open:false}
+];
+
+function db(){
+  return JSON.parse(localStorage.getItem('ft_users') || '{}');
+}
+
+function saveDB(d){
+  localStorage.setItem('ft_users',JSON.stringify(d));
+}
+
+function fresh(name,pass,grade){
+  return {
+    name,
+    pass,
+    grade:Number(grade)||8,
+    coins:60,
+    fuel:20,
+    avatar:'base',
+    notes:'',
+    tasks:[],
+    books:[],
+    lastFuelLogin:null,
+    planets:JSON.parse(JSON.stringify(defaultPlanets)),
+    adminHash:null,
+    seatBookings:{}
+  };
+}
+
+function showRegister(){
+  $('loginForm').classList.add('hidden');
+  $('registerForm').classList.remove('hidden');
+  $('authMsg').textContent='';
+}
+
+function showLogin(){
+  $('registerForm').classList.add('hidden');
+  $('loginForm').classList.remove('hidden');
+}
+
+function register(){
+  let n=$('regName').value.trim();
+  let p=$('regPass').value;
+
+  if(!n || p.length<6){
+    $('authMsg').textContent='اكتب اسماً مستعاراً وكلمة مرور من 6 أحرف على الأقل.';
+    return;
+  }
+
+  let d=db();
+
+  if(d[n]){
+    $('authMsg').textContent='هذا الاسم مستخدم، جرّب اسماً آخر.';
+    return;
+  }
+
+  d[n]=fresh(n,p,$('regGrade').value);
+  saveDB(d);
+  enter(n,true);
+}
+
+function login(){
+  let n=$('loginName').value.trim();
+  let p=$('loginPass').value;
+  let d=db();
+
+  if(!d[n] || d[n].pass!==p){
+    $('authMsg').textContent='الاسم أو كلمة المرور غير صحيحة.';
+    return;
+  }
+
+  enter(n,true);
+}
+
+function enter(n,grantLoginFuel=false){
+  current=n;
+  localStorage.setItem('ft_session',n);
+
+  if(grantLoginFuel){
+    let d=db();
+    let u=d[n];
+    u.fuel=Math.min(500,(Number(u.fuel)||0)+100);
+    u.lastFuelLogin=new Date().toISOString();
+    saveDB(d);
+  }
+
+  $('authScreen').classList.remove('show');
+  render();
+}
+
+function logout(){
+  pauseTimer();
+  current=null;
+  localStorage.removeItem('ft_session');
+  $('authScreen').classList.add('show');
+}
+
+function data(){
+  return db()[current];
+}
+
+function update(fn){
+  let d=db();
+  fn(d[current]);
+  saveDB(d);
+  render();
+}
+
+function render(){
+  if(!current)return;
+
+  let u=data();
+
+  u.avatar=['base','pink','shadow','wizard'].includes(u.avatar)
+    ? u.avatar
+    : 'base';
+
+  u.grade=u.grade||8;
+  u.books=u.books||[];
+  u.seatBookings=u.seatBookings||{};
+
+  $('userLabel').textContent=u.name;
+  $('currentGrade').textContent=gradeName(u.grade);
+  $('coins').textContent=u.coins;
+  $('fuel').textContent=u.fuel;
+
+  applyCharacter($('avatar'),u.avatar);
+  applyCharacter($('styleAvatar'),u.avatar);
+
+  $('notes').value=u.notes;
+
+  $('taskList').innerHTML=u.tasks.map((t,i)=>`
+    <div class="task ${t.done?'done':''}">
+      <input type="checkbox" style="width:auto"
+        ${t.done?'checked':''}
+        onchange="toggleTask(${i})">
+      <span style="flex:1">${esc(t.text)}</span>
+      <button class="soft" onclick="deleteTask(${i})">حذف</button>
+    </div>
+  `).join('');
+
+  renderPlanets();
+  renderBooks();
+  renderSeats();
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g,c=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>{
+    p.classList.toggle('active',p.id===id);
+  });
+
+  document.querySelectorAll('.tab').forEach(b=>{
+    b.classList.toggle('active',b.dataset.page===id);
+  });
+
+  if(id==='earth'){
+    renderSeats();
+  }
+
+  if(id==='library'){
+    renderBooks();
+  }
+}
+
+function toggleDrawer(id){
+  $(id).classList.toggle('open');
+}
+
+function saveNotes(){
+  update(u=>u.notes=$('notes').value);
+  $('notesMsg').textContent='تم حفظ الملاحظات.';
+}
+
+function addTask(){
+  let v=$('taskInput').value.trim();
+  if(!v)return;
+
+  update(u=>u.tasks.push({text:v,done:false}));
+  $('taskInput').value='';
+}
+
+function toggleTask(i){
+  update(u=>u.tasks[i].done=!u.tasks[i].done);
+}
+
+function deleteTask(i){
+  update(u=>u.tasks.splice(i,1));
+}
+
+function applyCharacter(el,look){
+  if(!el)return;
+
+  let safe=['base','pink','shadow','wizard'].includes(look)
+    ? look
+    : 'base';
+
+  el.className='character3d avatar look-'+safe;
+}
+
+function buyLook(look,cost){
+  let u=data();
+
+  if(u.coins<cost){
+    $('styleMsg').textContent='تحتاج إلى عملات أكثر.';
+    return;
+  }
+
+  update(x=>{
+    x.coins-=cost;
+    x.avatar=look;
+  });
+
+  $('styleMsg').textContent='تم تحديث مظهر الشخصية!';
+}
+
+function renderPlanets(){
+  let u=data();
+
+  $('planetTiles').innerHTML=u.planets.map(p=>`
+    <div class="tile ${p.open?'':'locked'}">
+      <div class="planet planet-model ${p.id}"><span></span></div>
+      <b>${p.name}</b>
+      <p>${p.open?'مفتوح':'يتطلب '+p.cost+' وقود'}</p>
+      ${
+        p.open
+        ? '<span class="pill">متاح</span>'
+        : `<button class="primary" onclick="unlockPlanet('${p.id}')">فتح العالم</button>`
+      }
+    </div>
+  `).join('');
+}
+
+function unlockPlanet(id){
+  let p=data().planets.find(x=>x.id===id);
+
+  if(!p || p.open)return;
+
+  if(data().fuel<p.cost){
+    $('worldMsg').textContent='وقودك غير كافٍ لفتح هذا العالم.';
+    return;
+  }
+
+  update(u=>{
+    u.fuel-=p.cost;
+    u.planets.find(x=>x.id===id).open=true;
+  });
+
+  $('worldMsg').textContent='تم فتح '+p.name+'!';
+}
+
+function format(){
+  let m=Math.floor(left/60);
+  let s=left%60;
+
+  $('timer').textContent=
+    String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+
+function resetTimer(){
+  pauseTimer();
+
+  let mins=Math.max(
+    1,
+    Math.min(600,Number($('duration').value)||25)
+  );
+
+  left=mins*60;
+  format();
+}
+
+function startTimer(){
+  if(timerId)return;
+
+  if(left<=0)resetTimer();
+
+  $('rocket').classList.add('fly');
+  sessionStart=Date.now();
+
+  timerId=setInterval(()=>{
+    left--;
+    format();
+
+    if(left<=0){
+      pauseTimer();
+
+      let mins=Math.max(
+        1,
+        Math.round(Number($('duration').value)||25)
+      );
+
+      let reward=Math.max(1,Math.floor(mins*1.2));
+
+      update(u=>u.coins+=reward);
+
+      $('timerMsg').textContent=
+        `أحسنت! أكملت الجلسة وربحت ${reward} عملات.`;
+
+      resetTimer();
+    }
+  },1000);
+}
+
+function pauseTimer(){
+  if(timerId){
+    clearInterval(timerId);
+    timerId=null;
+  }
+
+  $('rocket').classList.remove('fly');
+}
+
+function suggestTime(){
+  let t=$('studyTask').value.trim();
+  let mins=t.length>45?45:25;
+
+  $('duration').value=mins;
+  resetTimer();
+
+  $('suggestion').textContent=
+    `اقتراح مبدئي: ${mins} دقيقة لمهمة «${t||'مهمتك'}». يمكنك تغيير المدة كما تريد.`;
+}
+
+/* السفر بالطائرة يحتاج فتح الأرض */
+function makeTicket(){
+  if(!data().planets.find(p=>p.id==='earth')?.open){
+    $('ticketArea').innerHTML=
+      '<p class="notice">افتح كوكب الأرض أولاً من صفحة العوالم.</p>';
+    return;
+  }
+
+  let country=$('country').value;
+  let city=$('city').value.trim()||'مدينة تختارها';
+
+  $('ticketArea').innerHTML=`
+    <div class="ticket">
+      <div class="ticket-main">
+        <small>FOCUSTOWN AIRLINES</small>
+        <h2>بطاقة صعود الطائرة</h2>
+        <p><b>الوجهة:</b> ${esc(city)}، ${esc(country)}</p>
+        <p><b>المسافر:</b> ${esc(data().name)}</p>
+        <p><b>الرحلة:</b> FT-${Math.floor(100+Math.random()*900)}</p>
+        <small>رحلة خيالية داخل عالم FocusTown</small>
+      </div>
+      <div class="ticket-stub">
+        <div class="ticket-seat">FT</div>
+        <b>BOARDING</b>
+        <small>FT SKY</small>
+      </div>
+    </div>
+  `;
+}
+
+/* المقاعد */
+let vehicleType='rocket';
+let chosenSeat=null;
+
+const reservedSeats={
+  rocket:[2,5,8,11],
+  plane:[1,3,4,8,11,14,17,20]
+};
+
+function chooseVehicle(type){
+
+  if(
+    type==='plane' &&
+    !data().planets.find(p=>p.id==='earth')?.open
+  ){
+    $('seatMessage').textContent=
+      'يجب فتح كوكب الأرض أولاً حتى تتمكن من السفر بالطائرة.';
+    return;
+  }
+
+  vehicleType=type;
+  chosenSeat=null;
+
+  $('rocketChoice').className=
+    type==='rocket'?'primary':'soft';
+
+  $('planeChoice').className=
+    type==='plane'?'primary':'soft';
+
+  $('vehicleInfo').textContent=
+    type==='rocket'
+    ? '12 مقعداً في الصاروخ. المقاعد الرمادية محجوزة مسبقاً.'
+    : '20 مقعداً في الطائرة. المقاعد الرمادية محجوزة مسبقاً.';
+
+  $('vehicleCaption').textContent=
+    type==='rocket'
+    ? 'صاروخ الركاب — اختر مقعدك قبل الإقلاع'
+    : 'طائرة الركاب — اختر مقعدك قبل الإقلاع';
+
+  $('vehicleStage').querySelector('#rocketModel')?.remove();
+  $('vehicleStage').querySelector('#planeModel')?.remove();
+
+  if(type==='rocket'){
+    $('vehicleStage').insertAdjacentHTML(
+      'afterbegin',
+      `<div class="rocket3d" id="rocketModel">
+        <div class="rocket-nose"></div>
+        <div class="rocket-body"></div>
+        <div class="rocket-window"></div>
+        <div class="rocket-fin left"></div>
+        <div class="rocket-fin right"></div>
+        <div class="rocket-flame"></div>
+      </div>`
+    );
+
+    $('destinationFields').classList.remove('hidden');
+    $('earthDestination').classList.add('hidden');
+
+  }else{
+    $('vehicleStage').insertAdjacentHTML(
+      'afterbegin',
+      `<div class="plane3d" id="planeModel">
+        <div class="plane-tail"></div>
+        <div class="plane-wing"></div>
+        <div class="plane-fuselage"></div>
+        <div class="plane-nose"></div>
+        <div class="plane-window">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>`
+    );
+
+    $('destinationFields').classList.add('hidden');
+    $('earthDestination').classList.remove('hidden');
+  }
+
+  renderSeats();
+}
+
+function renderSeats(){
+  if(!$('seatMap') || !current)return;
+
+  const total=vehicleType==='rocket'?12:20;
+  const reserved=reservedSeats[vehicleType];
+  let own=data()?.seatBookings||{};
+
+  $('seatMap').innerHTML=Array.from({length:total},(_,i)=>{
+    let n=i+1;
+    let blocked=reserved.includes(n);
+    let mine=own[vehicleType]===n;
+    let selected=chosenSeat===n;
+
+    return `
+      <button
+        class="seat ${blocked?'reserved':''} ${selected?'selected':''}"
+        ${blocked?'disabled':''}
+        onclick="selectSeat(${n})"
+        aria-label="مقعد ${n}">
+        ${String(n).padStart(2,'0')}${mine?' — مقعدك':''}
+      </button>
+    `;
+  }).join('');
+
+  $('passengerList').textContent=
+    `هناك ${reserved.length} ركاب آخرين حجزوا مقاعدهم مسبقاً، و${total-reserved.length-(own[vehicleType]?1:0)} مقعداً متاحاً حالياً.`;
+}
+
+function selectSeat(n){
+
+  if(
+    vehicleType==='plane' &&
+    !data().planets.find(p=>p.id==='earth')?.open
+  ){
+    $('seatMessage').textContent=
+      'يجب فتح كوكب الأرض أولاً حتى تتمكن من السفر بالطائرة.';
+    return;
+  }
+
+  if(
+    vehicleType==='rocket' &&
+    !data().planets.find(p=>p.name===$('destination').value)?.open
+  ){
+    $('seatMessage').textContent=
+      'يجب فتح الكوكب الذي اخترته أولاً قبل حجز رحلة الصاروخ.';
+    return;
+  }
+
+  if(reservedSeats[vehicleType].includes(n))return;
+
+  chosenSeat=n;
+  renderSeats();
+
+  $('seatMessage').textContent=
+    `اخترت المقعد رقم ${n}. اضغط تأكيد الحجز لتثبيته.`;
+}
+
+function bookSeat(){
+
+  if(
+    vehicleType==='plane' &&
+    !data().planets.find(p=>p.id==='earth')?.open
+  ){
+    $('seatMessage').textContent=
+      'يجب فتح كوكب الأرض أولاً حتى تتمكن من السفر بالطائرة.';
+    return;
+  }
+
+  if(
+    vehicleType==='rocket' &&
+    !data().planets.find(p=>p.name===$('destination').value)?.open
+  ){
+    $('seatMessage').textContent=
+      'يجب فتح الكوكب الذي اخترته أولاً قبل حجز رحلة الصاروخ.';
+    return;
+  }
+
+  if(!chosenSeat){
+    $('seatMessage').textContent='اختر مقعداً متاحاً أولاً.';
+    return;
+  }
+
+  let u=data();
+  u.seatBookings=u.seatBookings||{};
+
+  let old=u.seatBookings[vehicleType];
+
+  if(old){
+    $('seatMessage').textContent=
+      `لديك بالفعل المقعد رقم ${old} في هذه الرحلة.`;
+    return;
+  }
+
+  if(reservedSeats[vehicleType].includes(chosenSeat)){
+    chosenSeat=null;
+    renderSeats();
+    $('seatMessage').textContent='هذا المقعد محجوز. اختر مقعداً آخر.';
+    return;
+  }
+
+  u.seatBookings[vehicleType]=chosenSeat;
+  let seat=chosenSeat;
+
+  let d=db();
+  d[current]=u;
+  saveDB(d);
+
+  renderSeats();
+
+  let dest=vehicleType==='rocket'
+    ? $('destination').value
+    : `${$('city').value.trim()||'مدينة غير محددة'}، ${$('country').value}`;
+
+  $('ticketArea').innerHTML=`
+    <div class="ticket">
+      <div class="ticket-main">
+        <small>FOCUSTOWN SKY TRAVEL</small>
+        <h2>بطاقة صعود</h2>
+        <p><b>وسيلة السفر:</b> ${vehicleType==='rocket'?'صاروخ ركاب':'طائرة ركاب'}</p>
+        <p><b>الوجهة:</b> ${esc(dest)}</p>
+        <p><b>المسافر:</b> ${esc(u.name)}</p>
+        <p><b>المقعد:</b> ${String(seat).padStart(2,'0')}</p>
+        <small>تم حجز المقعد في هذه النسخة التجريبية.</small>
+      </div>
+      <div class="ticket-stub">
+        <div class="ticket-seat">${String(seat).padStart(2,'0')}</div>
+        <b>BOARDING</b>
+        <small>FT SKY</small>
+      </div>
+    </div>
+  `;
+
+  $('seatMessage').textContent=`تم حجز المقعد رقم ${seat} بنجاح.`;
+
+  chosenSeat=null;
+  renderSeats();
+}
+
+/* المكتبة الشخصية */
+function gradeName(g){
+  return ({
+    4:'الرابع',
+    5:'الخامس',
+    6:'السادس',
+    7:'السابع',
+    8:'الثامن',
+    9:'التاسع'
+  })[g]||'الثامن';
+}
+
+function renderBooks(){
+  if(!current)return;
+
+  let u=data();
+  u.books=u.books||[];
+
+  $('bookList').innerHTML=u.books.length
+    ? u.books.map((b,i)=>`
+      <div class="tile">
+        <b>${esc(b.name)}</b>
+        <p>${esc(b.subject)} — الصف ${b.grade}</p>
+        <small>${esc(b.fileName)}</small>
+        <p>
+          <button class="soft" onclick="removeBook(${i})">حذف</button>
+        </p>
+      </div>
+    `).join('')
+    : '<p class="small">لم تضف كتباً بعد.</p>';
+
+  $('tutorBook').innerHTML=
+    '<option value="">اختر كتاباً</option>'+
+    u.books.map((b,i)=>`
+      <option value="${i}">
+        ${esc(b.name)} — ${esc(b.subject)}
+      </option>
+    `).join('');
+
+  $('currentGrade').textContent=gradeName(u.grade);
+}
+
+function addBook(){
+  let name=$('bookName').value.trim();
+  let subject=$('bookSubject').value.trim();
+  let grade=Number($('bookGrade').value);
+  let f=$('bookFile').files[0];
+
+  if(!name || !subject || !f){
+    $('bookMsg').textContent=
+      'أكمل اسم الكتاب والمادة واختر ملف PDF.';
+    return;
+  }
+
+  if(f.type!=='application/pdf'){
+    $('bookMsg').textContent='يرجى اختيار ملف PDF فقط.';
+    return;
+  }
+
+  if(f.size>15*1024*1024){
+    $('bookMsg').textContent=
+      'حجم الملف كبير؛ الحد التجريبي 15 ميغابايت.';
+    return;
+  }
+
+  update(u=>{
+    u.books=u.books||[];
+    u.books.push({
+      name,
+      subject,
+      grade,
+      fileName:f.name,
+      size:f.size
+    });
+  });
+
+  $('bookMsg').textContent=
+    'أضيفت بيانات الكتاب إلى القائمة. محتوى الملف نفسه غير مرفوع إلى خادم في هذه النسخة.';
+
+  $('bookName').value='';
+  $('bookSubject').value='';
+  $('bookFile').value='';
+
+  renderBooks();
+}
+
+function removeBook(i){
+  update(u=>u.books.splice(i,1));
+  renderBooks();
+}
+
+function askTutor(){
+  let idx=$('tutorBook').value;
+  let q=$('tutorQuestion').value.trim();
+  let u=data();
+
+  if(idx==='' || !q){
+    $('tutorAnswer').textContent=
+      'اختر كتاباً واكتب سؤالك أولاً.';
+    return;
+  }
+
+  let b=(u.books||[])[Number(idx)];
+
+  $('tutorAnswer').textContent=
+    `تم اختيار «${b.name}» للصف ${gradeName(b.grade)}. واجهة المعلم جاهزة، لكن لا يمكنها قراءة صفحات PDF أو توليد إجابة من الكتاب قبل ربط خادم يقرأ الملف ويستدعي نموذج الذكاء الاصطناعي. لن أخترع إجابة أو أنسب معلومة إلى كتاب لم تتم قراءته.`;
+}
+
+/* لوحة الأدمن التجريبية */
+function openAdmin(){
+  $('adminOverlay').classList.add('show');
+  $('adminPanel').classList.add('hidden');
+  $('adminPass').value='';
+  adminAuthed=false;
+}
+
+function closeAdmin(){
+  $('adminOverlay').classList.remove('show');
+}
+
+function adminLogin(){
+  let p=$('adminPass').value;
+  let u=data();
+
+  if(!u.adminHash){
+    if(p.length<8){
+      alert('اختر كلمة مرور أدمن من 8 أحرف على الأقل.');
+      return;
+    }
+
+    u.adminHash=p;
+
+    let d=db();
+    d[current]=u;
+    saveDB(d);
+
+    alert('تم إعداد كلمة مرور الأدمن لهذا الحساب محلياً.');
+  }else if(u.adminHash!==p){
+    alert('كلمة المرور غير صحيحة.');
+    return;
+  }
+
+  adminAuthed=true;
+  $('adminPanel').classList.remove('hidden');
+  $('adminCoins').value=u.coins;
+  $('adminFuel').value=u.fuel;
+}
+
+function adminSave(){
+  if(!adminAuthed)return;
+
+  update(u=>{
+    u.coins=Math.max(0,Number($('adminCoins').value)||0);
+    u.fuel=Math.max(0,Number($('adminFuel').value)||0);
+  });
+
+  alert('تم حفظ الموارد التجريبية.');
+}
+
+/* نافذة مغادرة جلسة التركيز */
+function closeLeave(){
+  $('leaveOverlay').classList.remove('show');
+}
+
+function confirmLeave(){
+  let studying=$('studyContent').checked;
+
+  pauseTimer();
+  $('leaveOverlay').classList.remove('show');
+
+  $('timerMsg').textContent=studying
+    ? 'تم تسجيل أن المحتوى الذي تشاهده متعلق بالدراسة.'
+    : 'غادرت الجلسة قبل اكتمالها.';
+}
+
+window.addEventListener('beforeunload',e=>{
+  if(timerId){
+    e.preventDefault();
+    e.returnValue='قد يتوقف الصاروخ إذا غادرت جلسة التركيز.';
+  }
+});
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden && timerId){
+    $('leaveOverlay').classList.add('show');
+  }
+});
+
+$('duration').addEventListener('change',resetTimer);
+
+let saved=localStorage.getItem('ft_session');
+
+if(saved && db()[saved]){
+  enter(saved,false);
+}else{
+  format();
+  chooseVehicle('rocket');
+}
+</script>
+</body>
+  </html>
